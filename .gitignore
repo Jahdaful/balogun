@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-app/
+.env
+*.local
+.DS_Store
+Thumbs.db
+*.log
+.expo/
+android/
+ios/

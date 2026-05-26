@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "BALOGUN",
+    "slug": "balogun",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "backgroundColor": "#0a0d0f",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "backgroundColor": "#0a0d0f"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jahdaful.balogun"
+    },
+    "android": {
+      "package": "com.jahdaful.balogun",
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0d0f"
+      }
+    },
+    "plugins": [
+      ["expo-notifications", {
+        "icon": "./assets/notification-icon.png",
+        "color": "#00ff88"
+      }]
+    ]
+  }
+}

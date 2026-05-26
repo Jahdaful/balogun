@@ -1,0 +1,22 @@
+{
+  "name": "balogun",
+  "version": "1.0.0",
+  "description": "BALOGUN — Real-time Threat Detection & Hacker Monitoring Suite",
+  "private": true,
+  "workspaces": [
+    "balogun-backend",
+    "balogun-web"
+  ],
+  "scripts": {
+    "dev:backend": "cd balogun-backend && npm run dev",
+    "dev:web": "cd balogun-web && npm run dev",
+    "dev:desktop": "cd balogun-desktop && npm run dev",
+    "build:backend": "cd balogun-backend && npm run build",
+    "build:web": "cd balogun-web && npm run build",
+    "build:desktop": "cd balogun-desktop && npm run build",
+    "lint:backend": "cd balogun-backend && npm run lint",
+    "lint:web": "cd balogun-web && npm run lint",
+    "lint": "npm run lint:backend && npm run lint:web",
+    "install:all": "npm install && cd balogun-backend && npm install && cd ../balogun-web && npm install && cd ../balogun-desktop && npm install && cd ../balogun-mobile && npm install"
+  }
+}
