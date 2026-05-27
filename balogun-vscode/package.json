@@ -1,0 +1,118 @@
+{
+  "name": "balogun-vscode",
+  "displayName": "BALOGUN Security Suite",
+  "description": "Real-time threat detection, secret scanning, and security monitoring for VS Code",
+  "version": "1.0.0",
+  "publisher": "Jahdaful",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other",
+    "Linters"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "balogun",
+          "title": "BALOGUN Security",
+          "icon": "media/balogun-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "balogun": [
+        {
+          "id": "balogun.commandCenter",
+          "name": "Command Center",
+          "type": "webview"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "balogun.openDashboard",
+        "title": "Balogun: Open Dashboard",
+        "icon": "$(shield)"
+      },
+      {
+        "command": "balogun.scanThisFile",
+        "title": "Balogun: Scan This File",
+        "icon": "$(search)"
+      },
+      {
+        "command": "balogun.scanDependencies",
+        "title": "Balogun: Scan Dependencies",
+        "icon": "$(package)"
+      },
+      {
+        "command": "balogun.checkThreatStatus",
+        "title": "Balogun: Check Threat Status",
+        "icon": "$(warning)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "balogun.scanThisFile",
+          "group": "balogun@1",
+          "when": "resourceScheme == file"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "balogun.scanThisFile",
+          "group": "balogun@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "balogun.openDashboard"
+        },
+        {
+          "command": "balogun.scanThisFile"
+        },
+        {
+          "command": "balogun.scanDependencies"
+        },
+        {
+          "command": "balogun.checkThreatStatus"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "BALOGUN",
+      "properties": {
+        "balogun.apiUrl": {
+          "type": "string",
+          "default": "http://localhost:3001",
+          "description": "BALOGUN backend API base URL (e.g. http://localhost:3001 or https://your-api.vercel.app)"
+        },
+        "balogun.apiToken": {
+          "type": "string",
+          "default": "",
+          "description": "BALOGUN API authentication token (JWT from /api/auth/login)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --allow-missing-repository",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "@vscode/vsce": "^2.22.0",
+    "typescript": "^5.3.0"
+  }
+}

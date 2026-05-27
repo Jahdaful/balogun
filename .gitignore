@@ -9,3 +9,8 @@ Thumbs.db
 .expo/
 android/
 ios/
+
+# VS Code extension build artifacts
+balogun-vscode/out/
+balogun-vscode/node_modules/
+balogun-vscode/*.vsix
