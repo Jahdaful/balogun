@@ -1,0 +1,111 @@
+name: Deploy All to Vercel
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - preview
+
+jobs:
+  deploy-web:
+    runs-on: ubuntu-latest
+    outputs:
+      web_url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Install dependencies
+        working-directory: balogun-web
+        run: npm ci
+
+      - name: Link or create Vercel project (balogun-web)
+        working-directory: balogun-web
+        run: |
+          vercel link --yes \
+            --token=${{ secrets.VERCEL_TOKEN }} \
+            --project=balogun-web \
+            --scope=${{ secrets.VERCEL_ORG_ID || secrets.VERCEL_TEAM_SLUG || '' }} \
+            2>/dev/null || \
+          vercel link --yes \
+            --token=${{ secrets.VERCEL_TOKEN }} \
+            --project=balogun-web
+        continue-on-error: true
+
+      - name: Deploy balogun-web
+        id: deploy
+        working-directory: balogun-web
+        run: |
+          PROD_FLAG=""
+          if [ "${{ inputs.environment }}" = "production" ]; then PROD_FLAG="--prod"; fi
+          url=$(vercel deploy --yes $PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> $GITHUB_OUTPUT
+          echo "balogun-web deployed to: $url"
+
+  deploy-backend:
+    runs-on: ubuntu-latest
+    outputs:
+      backend_url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Install dependencies
+        working-directory: balogun-backend
+        run: npm ci
+
+      - name: Link or create Vercel project (balogun-backend)
+        working-directory: balogun-backend
+        run: |
+          vercel link --yes \
+            --token=${{ secrets.VERCEL_TOKEN }} \
+            --project=balogun-backend \
+            --scope=${{ secrets.VERCEL_ORG_ID || secrets.VERCEL_TEAM_SLUG || '' }} \
+            2>/dev/null || \
+          vercel link --yes \
+            --token=${{ secrets.VERCEL_TOKEN }} \
+            --project=balogun-backend
+        continue-on-error: true
+
+      - name: Deploy balogun-backend
+        id: deploy
+        working-directory: balogun-backend
+        env:
+          VERCEL_ENV_JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          VERCEL_ENV_VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: |
+          PROD_FLAG=""
+          if [ "${{ inputs.environment }}" = "production" ]; then PROD_FLAG="--prod"; fi
+          url=$(vercel deploy --yes $PROD_FLAG --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> $GITHUB_OUTPUT
+          echo "balogun-backend deployed to: $url"
+
+  report:
+    needs: [deploy-web, deploy-backend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report deployment URLs
+        run: |
+          echo "=== BALOGUN DEPLOYMENT COMPLETE ==="
+          echo "balogun-web:     ${{ needs.deploy-web.outputs.web_url }}"
+          echo "balogun-backend: ${{ needs.deploy-backend.outputs.backend_url }}"
